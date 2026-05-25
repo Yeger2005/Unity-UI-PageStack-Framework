@@ -1,0 +1,40 @@
+	// UI初始化
+	UIRoot = Instantiate(YooAssetManager.LoadAsset<GameObject>("UIRoot"));
+	//UIRoot = GameObject.Instantiate(Resources.Load<GameObject>("UIRoot"));
+	Canvas canvas = UIRoot.transform.GetChild(0).GetComponent<Canvas>();
+	UIManager.Instance.canvas = canvas;
+	UIManager.Instance.CreateMask();
+
+	DontDestroyOnLoad(UIRoot);
+	// 主页       
+	UIManager.Instance.Show<MainPanel>();
+
+
+//这个功能脚本是再一个项目中截取的ui管理工具
+
+首先show传参的一个缺陷是如果面板没有缓存（被隐藏的面板，哪那show函数要创建一个面板，这样的话load加载组件会耽误传来的参数的交互，人话就是自动获取组件还没获取好，参数就传进来了）
+解决方案1。手动挂载插件， 2.在面板面板的带参show里加一个获取组件的函数
+
+面板在不用的时候或者换面板的时候要Hide隐藏，Hide里有这个面板gameobject.setactive(false)这一行脚本
+
+
+Normal面板只能有一个显示着，这个是UIManager的BeforeShow()函数里设定的，显示其他的normal面板上一个normal就会变成缓存面板，所以LayerStack的用处不大
+
+
+UIManager里:
+LayerStack：层级顺序、栈顶操作
+views	当前活跃的面板	快速查找活跃面板
+cachedViews	隐藏后未销毁的面板	复用面板，避免重复创建
+
+
+Hide（）里的AfterHide()会自动运行stack下一个的面板的onshow【不过因为我目前的normol设置，所以这个功能不会触发】
+
+
+historystack的重要功能： 记录历史顺序（只是目前我把stack里的）
+// 用户操作：MainPanel → ShopPanel → BattlePanel
+
+// 只有 views（当前活跃）
+views: [BattlePanel]  // 丢失了历史记录，不知道从哪里来的
+
+// 有 historystack
+historystack: [MainPanel, ShopPanel, BattlePanel]  // 完整的历史路径
